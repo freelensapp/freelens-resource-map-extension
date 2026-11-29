@@ -48,8 +48,8 @@ every request it makes is a list or a watch.
 
 ## Requirements
 
-- Freelens 2.0.0 or a later 2.x (extension API v2). Freelens 1.6 or a later
-  1.x needs version 1.0.2 of the extension.
+- Freelens 2.1.0 or a later 2.x (extension API v2). Freelens 2.0 needs version
+  2.0.0 of the extension, and Freelens 1.6 or a later 1.x version 1.0.2.
 - Kubernetes >= 1.24
 - Permission to list and watch, in the namespaces to draw, the kinds of
   [Supported resources](#supported-resources). A kind that the user may not

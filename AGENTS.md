@@ -22,7 +22,7 @@ define the API contract, and this file the build, type-check and test patterns
 around it, each with its reason.
 
 - **Language**: TypeScript 7.x
-- **Runtime**: Node.js >= 24.0.0, Freelens ^2.0.0 (extension API v2), the
+- **Runtime**: Node.js >= 24.0.0, Freelens ^2.1.0 (extension API v2), the
   `engines` of `package.json`
 - **Toolchain**: Node.js 24.x, yq 4.x and cosign 3.x (`mise.toml` with
   `mise.lock`; Node also in `.nvmrc`)
@@ -1079,7 +1079,7 @@ it with Playwright's `chromium.connectOverCDP` on the port that script opens
 Freelens and no file of its checkout; Freelens dev is the only dependency, and
 it is not in `package.json`. `playwright` is a devDependency at the version of
 Freelens's catalog. The workflow builds the extension, checks out Freelens at
-each release tag of its matrix (`v2.0.0`), starts a kind cluster, applies the
+each release tag of its matrix (`v2.1.0`), starts a kind cluster, applies the
 test objects of `integration/fixtures/resource-map` and installs the local
 chart `integration/fixtures/charts/catalog` with `helm`, starts
 `pnpm dev` in the Freelens checkout in the background under `xvfb-run`, with
