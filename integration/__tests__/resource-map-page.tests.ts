@@ -104,9 +104,15 @@ describe.skipIf(!(await appReady({ cluster: true })))("resource map page tests",
 
     await frame.page().mouse.move(point.x, point.y);
 
+    // force-graph finds the node under the pointer on a hidden canvas that it
+    // paints again at most every 800 ms, so right after the map settles that
+    // canvas can still hold an earlier layout, with another node where the
+    // pointer is. It checks the pointer on every frame, so the tooltip names
+    // the node under the pointer once the canvas is painted again.
     const tooltip = frame.locator('[data-testid="resource-map-tooltip"]');
-    await tooltip.waitFor({ state: "visible", ...viewTimeout });
-    expect(await tooltip.textContent()).toContain("Deployment - web");
+    await expect
+      .poll(async () => ((await tooltip.isVisible()) ? await tooltip.textContent() : ""), viewTimeout)
+      .toContain("Deployment - web");
   });
 
   it("opens a Helm release on its route when its node is clicked", async () => {
