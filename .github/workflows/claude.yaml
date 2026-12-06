@@ -414,7 +414,7 @@ jobs:
         if: needs.parse.outputs.is-fork != 'true'
         uses: jdx/mise-action@v5
         with:
-          version: 2026.10.19 # datasource=github-releases depName=jdx/mise
+          version: 2026.12.4 # datasource=github-releases depName=jdx/mise
           install_args: cosign yq
           cache: false
         timeout-minutes: 5
