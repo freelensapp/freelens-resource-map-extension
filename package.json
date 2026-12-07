@@ -78,7 +78,7 @@
   },
   "dependencies": {
     "d3-force": "^3.0.0",
-    "react-force-graph-2d": "^1.29.2"
+    "react-force-graph-2d": "^1.29.3"
   },
   "devDependencies": {
     "@freelensapp/extensions": "^2.1.0",
