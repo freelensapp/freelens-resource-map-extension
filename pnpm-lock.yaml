@@ -170,8 +170,8 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0
       react-force-graph-2d:
-        specifier: ^1.29.2
-        version: 1.29.2(react@19.3.1)
+        specifier: ^1.29.4
+        version: 1.29.4(react@19.3.1)
     devDependencies:
       '@freelensapp/extensions':
         specifier: ^2.1.0
@@ -1683,8 +1683,8 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-force-graph-2d@1.29.2:
-    resolution: {integrity: sha512-ofAJXlnOufwViZ9YCV8c5S0ZEb2D1pXnD+j2NbVqSzgg217QiycTPrmKQsmODSg6aSssK5BdAX3vhCxM2YmGCQ==}
+  react-force-graph-2d@1.29.4:
+    resolution: {integrity: sha512-x68ATC9GvYSFgFepPMywwJfp8Idp9SbiyosR6N/vblGIO11J76N6rUfxVa2869UxH6Dq+SVfHDn7cjDvcO5R+A==}
     engines: {node: '>=12'}
     peerDependencies:
       react: '*'
@@ -3383,7 +3383,7 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-force-graph-2d@1.29.2(react@19.3.1):
+  react-force-graph-2d@1.29.4(react@19.3.1):
     dependencies:
       force-graph: 1.52.0
       prop-types: 15.8.1
