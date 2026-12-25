@@ -14,9 +14,10 @@ filter and a legend; a panel of the Workloads Overview; and a small map of the
 resources related to one object, in the details panels of the host's
 Deployments, DaemonSets, StatefulSets, Pods, Services and Ingresses. It reads
 the host's stores, and a details map lists with the host's APIs the namespace
-of its object when the stores do not load it. It has no custom resources, no
-preferences and no main-process logic, and every request it makes is a list or
-a watch that the host's stores and APIs send. `README.md` lists the features.
+of its object when the stores do not load it. Two preferences hide the panel
+and the details maps. It has no custom resources, and main only loads the store
+of the preferences. Every request it makes is a list or a watch that the host's
+stores and APIs send. `README.md` lists the features.
 The Freelens extension docs (`docs/extensions/` in freelensapp/freelens)
 define the API contract, and this file the build, type-check and test patterns
 around it, each with its reason.
@@ -154,7 +155,7 @@ pnpm clean:all            # Clean everything (dist, dts, node_modules, tgz)
 
 ```text
 src/
-  main/index.ts                                   # Main entry (Main.LensExtension), empty: no main-process logic
+  main/index.ts                                   # Main entry (Main.LensExtension): loads the preferences store
   renderer/index.tsx                              # Renderer entry (Renderer.LensExtension): every registration
   renderer/components/KubeResourcePage.tsx        # The "Resource Map" page and the Workloads Overview panel
   renderer/components/KubeResourceChartLegend.tsx # The legend of the page
@@ -175,9 +176,10 @@ src/
   renderer/components/workloads-overview-item.tsx # The Workloads Overview panel inside its error boundary
   renderer/components/error-boundary.tsx          # ErrorBoundary and its registration wrappers
   renderer/components/error-page.tsx              # ErrorPage, which the boundary renders
+  renderer/preferences/                           # The checkboxes of the preferences and their hint
   renderer/assets/icons/                          # SVG icon per kind, imported with ?url
   renderer/vars.scss                              # SCSS variables
-  common/                                         # No source, only its tsconfig.json
+  common/store/                                   # ResourceMapPreferencesStore, loaded by main and renderer
 test/freelens-extensions.ts                       # Runtime stub of @freelensapp/extensions for Vitest
 test/kube-objects.ts                              # Stand-ins for the host's models in unit tests
 environment-tests/                                # Probes for the per-environment programs
@@ -218,13 +220,30 @@ package publishes, what the build writes.
   (`KubePodChart`), `Service` (`KubeServiceChart`) and `Ingress`
   (`KubeIngressChart`), each made by `Renderer.K8sApi.detailsFor` with the
   host's class and mapped through `withDetailsErrorBoundary`.
+- **The preferences.** `appPreferences` registers one entry, on the extension's
+  own tab of the Preferences, with two checkboxes, on by default: one for the
+  panel of the Workloads Overview and one for the details maps (see
+  "Preferences"). They share an entry because the host draws a line after every
+  entry and another one between two entries, which leaves an empty band there.
 
 The extension has no `customResources` field: it registers no model of its
 own, and the kinds it draws are built in, so the Custom Resources tree of the
-cluster sidebar is not concerned. It has no `appPreferences`, no
-`kubeObjectMenuItems`, no `globalPages` and no `onActivate`. Main has nothing
-to do: `src/main/index.ts` is an empty `Main.LensExtension`, and the build
-emits `dist/main.js` for the `main` entry of `package.json`.
+cluster sidebar is not concerned. It has no `kubeObjectMenuItems` and no
+`globalPages`.
+
+### Preferences
+
+`ResourceMapPreferencesStore` of `src/common/store/`, a
+`Common.Store.ExtensionStore`, keeps `showInWorkloadsOverview` and
+`showInDetails`, both `true` by default. Main and renderer load it in
+`onActivate`. The preferences page is in the root frame and the maps are in the
+cluster frames: the host saves a change and sends it through main to every
+frame, so an open view follows it.
+
+The registrations of the panel and of the details maps read the store in their
+`visible`, a `computed` that the host follows. While it is `false` the host does
+not render the component, so a hidden map loads no store and starts no watch,
+and its "Resources" title goes with it. The page has no preference.
 
 ### The graph
 
@@ -845,8 +864,8 @@ The common program is not compiled on its own. `environment-tests/tsconfig.json`
 extends `src/common/tsconfig.json` and keeps its `include`, so
 `tsc -p environment-tests`, in `pnpm type:check:environments`, compiles
 `src/common/` with the common settings, together with the probes. A program of
-`src/common/` alone has no input when the directory has no source file, as in
-this repository, and `tsc` stops on that (TS18003); the environment tests
+`src/common/` alone has no input when the directory has no source file, and
+`tsc` stops on that (TS18003); the environment tests
 always have their probes, so `pnpm type:check` passes with an empty
 `src/common/`. Keep `src/common/tsconfig.json` even then: the editor uses it,
 and the environment tests extend it.
@@ -1093,8 +1112,14 @@ process:
 
 - `extensions.tests.ts` uninstalls whatever installation of the extension the
   app has, installs this checkout in place from the Extensions page and waits
-  until the table lists it as enabled. It needs no cluster. The extension has
-  no `appPreferences`, so the session opens no preferences page.
+  until the table lists it as enabled. Then it opens the extension's tab of the
+  Preferences and checks that it shows both checkboxes. It needs no cluster.
+- `preferences.tests.ts` connects the kind cluster and changes the preferences
+  in the root frame while a view is open in the cluster frame: the panel of the
+  Workloads Overview, and the map in the details of a Deployment, go and come
+  back, each with its own checkbox. It leaves both checked. The two sessions
+  that need such a map check its checkbox first, since the app keeps the
+  preferences.
 - `resource-map-page.tests.ts` opens the Resource Map page as the first view of
   the extension after the kind cluster connects, and selects the two test
   namespaces. It checks the nodes of the test objects of `shop` and `billing`,
@@ -1189,6 +1214,7 @@ from its sidebar entry,
 by the test id that the `clusterPageMenus` id `resource-map` gives it
 (`openResourceMap`), and Workloads > Overview at its route `/workloads`
 (`openWorkloadsOverview`), since its group of the sidebar may be collapsed.
+`setPreference` sets a checkbox on the extension's tab of the Preferences.
 `selectNamespaces` selects the namespaces it is given, the test namespaces
 `shop` and `billing` or `shop` alone, in the namespace filter of the open view,
 unless it shows them already: the first one alone, and the others with the key
@@ -1385,7 +1411,8 @@ Extensions run in the same multi-process model as the Freelens host:
 - **Renderer process** (`src/renderer/`): Chromium browser, UI components
 
 Code in `src/common/` is shared between both processes. This extension's main
-entry is empty, and all its code runs in the renderer.
+entry only loads the preferences store; the rest of its code runs in the
+renderer.
 
 ## Troubleshooting
 
