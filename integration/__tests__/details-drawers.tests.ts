@@ -15,6 +15,7 @@ import {
   connectApp,
   connectKindCluster,
   countGraphInits,
+  detailsPreference,
   disconnectKindCluster,
   graphInitsPerElement,
   installExtension,
@@ -24,6 +25,7 @@ import {
   openDetails,
   podSelfLink,
   selectNamespacesInStore,
+  setPreference,
   settledNodes,
   shownDetails,
   testNamespaces,
@@ -65,6 +67,9 @@ describe.skipIf(!(await appReady({ cluster: true })))("details drawers tests", (
     session = await connectApp();
     await installExtension(session);
     await disconnectKindCluster(session);
+    // After the disconnect: turning the preference on makes a map that is still open load again, and a disconnect
+    // while it loads fails its requests, which the session would report as errors.
+    await setPreference(session, detailsPreference, true);
     frame = await connectKindCluster(session);
     await countGraphInits(frame);
     await selectNamespacesInStore(frame, testNamespaces);
