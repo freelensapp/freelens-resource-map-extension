@@ -160,6 +160,14 @@ The map is there also when the namespace filter does not select the
 namespace of the object, as for a pod opened from a link: the map then lists
 that namespace itself.
 
+### Preferences
+
+The tab of the extension in Preferences > Extensions has a checkbox for the
+**Resources** panel of the Workloads Overview and one for the maps in the
+details, both on by default. Turn one off to hide only those maps, for example
+when the graph of a large cluster takes over the overview. The **Resource Map**
+page is always there.
+
 ### Live, and linked to Freelens
 
 - The maps follow the cluster: a new pod, a deleted object or a pod that
@@ -321,7 +329,8 @@ pnpm test:integration
 The tests install the checkout in place, replacing any other installation of
 the extension in Freelens dev, then open the Resource Map page, the
 Workloads Overview and the details of the test objects, each first in a
-session of its own. They change nothing in the cluster. Without Freelens dev
+session of its own, and turn the preferences of the extension off and on
+again. They change nothing in the cluster. Without Freelens dev
 or the cluster they are skipped.
 
 Optional variables:
