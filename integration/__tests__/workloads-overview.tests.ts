@@ -21,8 +21,10 @@ import {
   nodeKey,
   openWorkloadsOverview,
   selectNamespaces,
+  setPreference,
   settledNodes,
   testNamespaces,
+  workloadsOverviewPreference,
 } from "./extension-helpers";
 
 import type { Frame } from "playwright";
@@ -39,6 +41,9 @@ describe.skipIf(!(await appReady({ cluster: true })))("workloads overview tests"
     session = await connectApp();
     await installExtension(session);
     await disconnectKindCluster(session);
+    // After the disconnect: turning the preference on makes a map that is still open load again, and a disconnect
+    // while it loads fails its requests, which the session would report as errors.
+    await setPreference(session, workloadsOverviewPreference, true);
     frame = await connectKindCluster(session);
     await countGraphInits(frame);
     await openWorkloadsOverview(frame);

@@ -1,4 +1,6 @@
 import { Renderer } from "@freelensapp/extensions";
+import { computed } from "mobx";
+import { ResourceMapPreferencesStore } from "../common/store";
 import { KubeResourcePage } from "./components";
 import { withDetailsErrorBoundary, withPageErrorBoundary } from "./components/error-boundary";
 import { KubeControllerChart } from "./components/KubeControllerChart";
@@ -6,8 +8,25 @@ import { KubeIngressChart } from "./components/KubeIngressChart";
 import { KubePodChart } from "./components/KubePodChart";
 import { KubeServiceChart } from "./components/KubeServiceChart";
 import { WorkloadsOverviewItem } from "./components/workloads-overview-item";
+import { ResourceMapPreferencesHint, ResourceMapPreferencesInput } from "./preferences/resource-map-preferences";
+
+const preferences = ResourceMapPreferencesStore.getInstanceOrCreate<ResourceMapPreferencesStore>();
 
 export default class KubeResourceMapRenderer extends Renderer.LensExtension {
+  async onActivate() {
+    preferences.loadExtension(this);
+  }
+
+  appPreferences = [
+    {
+      title: "Resource Map",
+      components: {
+        Input: () => <ResourceMapPreferencesInput />,
+        Hint: () => <ResourceMapPreferencesHint />,
+      },
+    },
+  ];
+
   kubeObjectDetailItems: Renderer.LensExtension["kubeObjectDetailItems"] = [
     Renderer.K8sApi.detailsFor(Renderer.K8sApi.Deployment, {
       priority: 10,
@@ -34,7 +53,10 @@ export default class KubeResourceMapRenderer extends Renderer.LensExtension {
       priority: 10,
       Details: (props) => <KubeIngressChart {...props} />,
     }),
-  ].map((registration) => withDetailsErrorBoundary(this, registration));
+  ].map((registration) => ({
+    ...withDetailsErrorBoundary(this, registration),
+    visible: computed(() => preferences.showInDetails),
+  }));
 
   clusterPages: Renderer.LensExtension["clusterPages"] = [
     {
@@ -59,6 +81,7 @@ export default class KubeResourceMapRenderer extends Renderer.LensExtension {
   kubeWorkloadsOverviewItems: Renderer.LensExtension["kubeWorkloadsOverviewItems"] = [
     {
       priority: 25,
+      visible: computed(() => preferences.showInWorkloadsOverview),
       components: {
         Details: () => <WorkloadsOverviewItem extension={this} />,
       },

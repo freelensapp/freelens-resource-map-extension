@@ -46,6 +46,10 @@ const sanitizedExtensionId = extensionName.replace("@", "").replace("/", "--");
 // navigates.
 const pageLinkTestId = `link-for-sidebar-item-${sanitizedExtensionId}-resource-map`;
 
+// The labels of the checkboxes of the extension's `appPreferences` entry.
+export const workloadsOverviewPreference = "Show the Resources panel on the Workloads Overview";
+export const detailsPreference = "Show the Resources map in the details of an object";
+
 const viewTimeout = { timeout: 60 * 1000 };
 
 const ansiEscapePattern = /\u001b\[[0-9;]*m/g;
@@ -425,6 +429,46 @@ export async function installExtension({ window }: AppSession, { reinstall = fal
   // `engines.freelens`.
   await enabled.waitFor(viewTimeout);
   await dismissNotifications(window);
+}
+
+/**
+ * Opens the extension's tab in the "Extensions" tab group of the preferences,
+ * and returns its page once it shows the checkbox of every preference. The
+ * entry sets no `showInPreferencesTab`, so it is on the page of that tab
+ * (`registrator-for-preference-items.injectable.tsx` in Freelens).
+ */
+export async function openExtensionPreferences({ window }: AppSession): Promise<Locator> {
+  await navigate(window, `/preferences/extension/${sanitizedExtensionId}`);
+
+  const page = window.locator(
+    `[data-preference-page-test="preference-item-for-extension-${sanitizedExtensionId}-page"]`,
+  );
+
+  for (const label of [workloadsOverviewPreference, detailsPreference]) {
+    await page.getByText(label, { exact: true }).waitFor(viewTimeout);
+  }
+
+  return page;
+}
+
+/**
+ * Sets a preference of the extension, given by the label of its checkbox, on
+ * the preferences page of the root frame. The host hides the input of its
+ * checkbox and draws an icon, so the click goes to the label.
+ */
+export async function setPreference(session: AppSession, label: string, checked: boolean) {
+  const page = await openExtensionPreferences(session);
+  const checkbox = page.getByLabel(label, { exact: true });
+
+  if ((await checkbox.isChecked()) !== checked) {
+    console.log(`${checked ? "check" : "uncheck"} "${label}"`);
+    await page.getByText(label, { exact: true }).click();
+    await until(
+      `the checkbox "${label}"`,
+      () => checkbox.isChecked(),
+      (value) => value === checked,
+    );
+  }
 }
 
 /**
